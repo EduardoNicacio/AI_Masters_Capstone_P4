@@ -1,0 +1,3 @@
+# Word documents and PDFs are binary; keep their bytes untouched.
+*.docx binary
+*.pdf binary
