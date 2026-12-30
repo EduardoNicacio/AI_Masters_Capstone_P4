@@ -22,13 +22,14 @@ The repository contains the executed notebook `deep_learning.ipynb`, the written
 ## Repository Contents
 
 - `deep_learning.ipynb` — executed notebook, sections 1–9 from problem statement to notebook summary, including training logs and all eight figures.
-- `module_summary.pdf` — written report exported from Microsoft Word (APA 7 format, 21 pages).
+- `module_summary.pdf` — written report exported from Microsoft Word (APA 7 format, 24 pages).
 - `report/module_summary.docx` — report source produced by `report/build_report.py` and `report/italicize_symbols.py`.
 - `report/build_report.py` — builds the DOCX from the untouched APA 7 template without hand-setting fonts, sizes, margins or spacing.
 - `report/italicize_symbols.py` — italicizes statistical symbols (*M*, *SD*, *n*) in the built DOCX (APA 7).
 - `report/build_figure_6b.py` — regenerates `figures/figure_6b.png`, a vertically stacked version of the seed-42 test confusion matrices drawn from the saved checkpoints so the cells and labels stay legible at report width.
+- `report/build_report_figures.py` — regenerates `figures/figure_5b.png` (both models' seed-42 curves as two stacked panels with one legend per panel, from the executed notebook's epoch logs) and `figures/figure_8b.png` (the baseline's 12 most confident errors as a 3-column × 4-row grid with print-size labels, from the saved checkpoint); no training is repeated.
 - `report/template/apa-7-template-word-doc.docx` — untouched APA 7 template.
-- `figures/` — eight notebook figures (`figure_1.png` to `figure_8.png`, with in-image titles), eight title-free copies for the report (`figure_1a.png` to `figure_8a.png`), and the report-only `figure_6b.png`, all at 300 dpi.
+- `figures/` — eight notebook figures (`figure_1.png` to `figure_8.png`, with in-image titles), eight title-free copies (`figure_1a.png` to `figure_8a.png`), and three report-only versions redrawn for legibility at report width (`figure_5b.png`, `figure_6b.png`, `figure_8b.png`), all at 300 dpi.
 - `scripts/fetch_data.py` — downloads EuroSAT RGB from Zenodo, verifies the MD5, extracts it and validates the class counts.
 - `requirements.txt` — pinned Python dependencies (`pip freeze`).
 - `notes.md` — environment, dataset integrity, source verification, design decisions, reproducibility test, build log and rubric audit.
@@ -64,6 +65,7 @@ Or open it interactively with `jupyter notebook deep_learning.ipynb`. The run wr
 
 ```powershell
 python report/build_figure_6b.py
+python report/build_report_figures.py
 python report/build_report.py
 python report/italicize_symbols.py
 ```

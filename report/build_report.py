@@ -466,8 +466,11 @@ BODY_BLOCKS = [
         "while the validation accuracy stayed lower (0.9437 and 0.9148), and the gap "
         "between validation and training loss at the last epoch was 0.1084 and "
         "0.1755. Both models therefore overfit: training loss kept falling (to 0.0789 "
-        "and 0.0841) while validation performance stopped improving after roughly the "
-        "middle of training. The two runs differ in the shape of that behavior. The "
+        "and 0.0841) while validation performance was still improving into the final "
+        "third of training. Across the six runs the lowest-validation-loss epochs fell "
+        "between 19 and 25 of the 25-epoch budget (epochs 20 and 22 in this seed), and "
+        "after those minima the validation loss rose while the training loss did not. "
+        "The two runs differ in the shape of that behavior. The "
         "baseline's validation loss declined more gradually to its minimum of 0.1766 "
         "at epoch 20 and then moved within a narrow band to finish at 0.1873. The "
         "BatchNorm model learned faster at the start (after epoch 1 its training loss "
@@ -491,7 +494,7 @@ BODY_BLOCKS = [
             "Figure 2",
             "Training and Validation Loss and Accuracy of the Baseline and BatchNorm "
             "CNNs for Seed 42",
-            "figures/figure_5a.png",
+            "figures/figure_5b.png",
             6.0,
         ),
     ),
@@ -555,7 +558,7 @@ BODY_BLOCKS = [
         "(0.9987), Highway predicted as River (0.9951), Permanent Crop predicted as "
         "Annual Crop (0.9942), Herbaceous Vegetation predicted as Highway (0.9931), "
         "Industrial predicted as Residential (0.9922) and River predicted as Forest "
-        "(0.9904). Five of the 12 panels involve River, the class with the second "
+        "(0.9904). Six of the 12 panels involve River, the class with the second "
         "lowest baseline F1. Visually, the panels pair classes that share colour and "
         "texture at 64 \u00d7 64 pixels: a narrow river channel resembles a highway or "
         "a crop line, a built-up industrial lot resembles a residential block, and "
@@ -570,7 +573,7 @@ BODY_BLOCKS = [
             "Figure 4",
             "The 12 Most Confident Test Images Misclassified by the Baseline CNN for "
             "Seed 42",
-            "figures/figure_8a.png",
+            "figures/figure_8b.png",
             5.6,
         ),
     ),
@@ -587,8 +590,8 @@ BODY_BLOCKS = [
         "more accurate, but the size of its lead moved between runs, from nearly 1 "
         "percentage point in the first two runs to about 0.1 in the third, so the "
         "honest summary is a small and consistent improvement rather than a large "
-        "one. The price is about 1,000 extra numbers for the model to store and about "
-        "0.3 extra seconds per training round, both negligible. The main caution is "
+        "one. The price is about 1,000 extra numbers for the model to store and no "
+        "meaningful difference in epoch time, both negligible. The main caution is "
         "behavior during training: the batch-normalized version's validation loss "
         "swung up and down late in training, and its final-epoch state was worse than "
         "the baseline's, so its best result depends on keeping the checkpoint with "
@@ -652,7 +655,11 @@ BODY_BLOCKS = [
         "also noticeably noisier after its best epoch (final 0.2596 against its "
         "0.1477 minimum in seed 42), so the reported test accuracy of that run "
         "reflects one selected epoch, not the typical state of the model at the end "
-        "of training. Timing was measured on one laptop GPU and includes validation "
+        "of training. The epoch budget itself may also have been tight: baseline seed "
+        "43 reached its lowest validation loss only at the final, 25th epoch, so that "
+        "run may still have been improving when training stopped, and the comparison "
+        "fixes the budget rather than letting each run train to convergence. Timing "
+        "was measured on one laptop GPU and includes validation "
         "and data loading, so it indicates overhead rather than a precise efficiency "
         "comparison. Finally, the two architectures differ only on one dataset with "
         "one input size and three seeds; the results do not establish that batch "
@@ -954,7 +961,12 @@ def add_table_block(document, anchor, table_spec, heading_template, body_templat
             for paragraph in cell.paragraphs:
                 paragraph.paragraph_format.keep_with_next = True
 
-    return add_cloned_paragraph(table._tbl, body_template, note, document, drop_indent=True)
+    note_paragraph = add_cloned_paragraph(
+        table._tbl, body_template, note, document, drop_indent=True
+    )
+    # Keep the note itself unsplit so the table and its complete note share a page.
+    Paragraph(note_paragraph, document).paragraph_format.keep_together = True
+    return note_paragraph
 
 
 def check_structure_before_build():
